@@ -1,6 +1,12 @@
 import { useState, useEffect, useMemo } from "react";
 import Layout from "@/components/Layout";
 import { supabase } from "@/integrations/supabase/client";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import ArchiveInsights from "@/components/members/ArchiveInsights";
+import GatheringPreview from "@/components/members/GatheringPreview";
+import MemberMessageBoard from "@/components/members/MemberMessageBoard";
+import { provinceFor } from "@/lib/alumni/statistics";
 import { Search, UserPlus } from "lucide-react";
 import { motion } from "framer-motion";
 import MemberCard from "@/components/members/MemberCard";
@@ -39,6 +45,8 @@ interface Member {
 }
 
 const Members = () => {
+  const [userId, setUserId] = useState<string | null>(null);
+  const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [workCounts, setWorkCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
@@ -51,6 +59,7 @@ const Members = () => {
   const [registrationOpen, setRegistrationOpen] = useState(false);
 
   useEffect(() => {
+    supabase.auth.getUser().then(({data})=>setUserId(data.user?.id || null));
     const fetchData = async () => {
       const [membersRes, worksRes] = await Promise.all([
         supabase.from("members").select("id, name, term, role_title, bio, avatar_url, is_claimed, city, literary_tags, memoir, birthday, joined_date, featured_quote, created_at").order("term", { ascending: false }),
@@ -80,6 +89,7 @@ const Members = () => {
   const filtered = useMemo(() => {
     let result = members;
     if (search) result = result.filter(m => m.name.includes(search));
+    if (selectedProvince) result = result.filter(m => provinceFor(m.city) === selectedProvince);
     if (selectedTerm) result = result.filter(m => m.term === selectedTerm);
     if (selectedRole) {
       if (selectedRole === "社员") {
@@ -90,7 +100,7 @@ const Members = () => {
     }
     if (selectedTag) result = result.filter(m => m.literary_tags?.includes(selectedTag));
     return result;
-  }, [members, search, selectedTerm, selectedRole, selectedTag]);
+  }, [members, search, selectedTerm, selectedRole, selectedTag, selectedProvince]);
 
   const sorted = useMemo(() => {
     const arr = [...filtered];
@@ -261,8 +271,11 @@ const Members = () => {
       {/* Today's Anniversary */}
       <AnniversaryCard items={anniversaries} />
 
+      <GatheringPreview />
+      <ArchiveInsights members={members} workCounts={workCounts} province={selectedProvince} onProvinceChange={v=>{setSelectedProvince(v);document.getElementById("member-results")?.scrollIntoView({behavior:"smooth"});}} />
+
       {/* Filter + View Switcher + Members */}
-      <section className="py-10 md:py-14">
+      <section id="member-results" className="scroll-mt-20 py-10 md:py-14">
         <div className="container mx-auto max-w-5xl px-4">
           <div className="mb-6 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -291,6 +304,7 @@ const Members = () => {
                 </button>
               </div>
             )}
+            {selectedProvince && <Button variant="outline" size="sm" onClick={()=>setSelectedProvince(null)}>地域：{selectedProvince} ×</Button>}
             <ViewSwitcher view={view} onViewChange={setView} sort={sort} onSortChange={setSort} />
           </div>
 
@@ -337,6 +351,8 @@ const Members = () => {
       {Object.keys(tagCounts).length > 0 && (
         <LiteraryTagCloud tags={tagCounts} selectedTag={selectedTag} onSelectTag={setSelectedTag} />
       )}
+
+      <section className="border-y py-12"><div className="container mx-auto max-w-3xl px-4"><MemberMessageBoard currentUserId={userId} title="校友公共寄语墙" /><Button asChild variant="link" className="mt-5"><Link to="/alumni-events">聚会与寻人 →</Link></Button></div></section>
 
       {/* Memoir wall */}
       <MemoirWall items={memoirItems} />
