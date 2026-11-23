@@ -1534,6 +1534,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      alumni_activity_scores: {
+        Args: never
+        Returns: {
+          attendance_count: number
+          member_id: string
+          message_count: number
+        }[]
+      }
       gathering_signup_counts: {
         Args: never
         Returns: {

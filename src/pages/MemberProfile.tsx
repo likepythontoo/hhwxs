@@ -8,6 +8,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
+import MemberPhotoGallery, { MemberPhoto } from "@/components/members/MemberPhotoGallery";
+import MemberTimelineDetail, { TimelineItem } from "@/components/members/MemberTimelineDetail";
+import MemberHonors, { HonorItem } from "@/components/members/MemberHonors";
+import MemberContentEditDialog from "@/components/members/MemberContentEditDialog";
+import MemberMessageBoard from "@/components/members/MemberMessageBoard";
+import MyAlumniSubmissions from "@/components/members/MyAlumniSubmissions";
 import { toast } from "@/hooks/use-toast";
 
 interface MemberDetail {
@@ -39,6 +45,11 @@ interface WorkItem {
 
 const MemberProfile = () => {
   const { id } = useParams<{ id: string }>();
+  const [photos, setPhotos] = useState<MemberPhoto[]>([]);
+  const [timeline, setTimeline] = useState<TimelineItem[]>([]);
+  const [honors, setHonors] = useState<HonorItem[]>([]);
+  const [contentOpen, setContentOpen] = useState(false);
+  const [contentVersion, setContentVersion] = useState(0);
   const [member, setMember] = useState<MemberDetail | null>(null);
   const [works, setWorks] = useState<WorkItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -67,6 +78,18 @@ const MemberProfile = () => {
     };
     fetchData();
   }, [id]);
+
+  useEffect(() => {
+    if (!id) return;
+    Promise.all([
+      supabase.from("member_photos").select("id,image_url,caption,taken_on").eq("member_id",id).eq("status","approved").order("sort_order"),
+      supabase.from("member_timeline").select("id,happened_on,year_label,kind,title,description").eq("member_id",id).eq("status","approved").order("happened_on",{ascending:true,nullsFirst:false}).order("sort_order"),
+      supabase.from("member_honors").select("id,year,title,issuer,description").eq("member_id",id).eq("status","approved").order("year",{ascending:false}),
+    ]).then(([p,t,h]) => {
+      if (p.error || t.error || h.error) toast({title:"补充档案加载失败",variant:"destructive"});
+      setPhotos(p.data || []); setTimeline(t.data || []); setHonors(h.data || []);
+    });
+  }, [id, contentVersion]);
 
   // Check claim status for current user
   useEffect(() => {
@@ -232,6 +255,12 @@ const MemberProfile = () => {
           )}
         </div>
 
+        {isOwner && <Button variant="outline" onClick={()=>setContentOpen(true)}><Edit3 /> 补充照片、经历与荣誉</Button>}
+        <MemberPhotoGallery photos={photos} />
+        <MemberTimelineDetail items={timeline} />
+        <MemberHonors items={honors} />
+        {isOwner && currentUserId && <MyAlumniSubmissions userId={currentUserId} version={contentVersion} />}
+
         {/* Literary tags */}
         {!editing && member.literary_tags && member.literary_tags.length > 0 && (
           <div className="flex flex-wrap gap-2">
@@ -318,6 +347,9 @@ const MemberProfile = () => {
             </div>
           )}
         </div>
+
+        <MemberMessageBoard memberId={member.id} currentUserId={currentUserId} />
+        {isOwner && currentUserId && <MemberContentEditDialog open={contentOpen} onOpenChange={setContentOpen} memberId={member.id} userId={currentUserId} onSubmitted={()=>setContentVersion(v=>v+1)} />}
 
         {/* Stats */}
         <div className="flex gap-4">

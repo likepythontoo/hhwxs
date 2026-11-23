@@ -27,11 +27,13 @@ import DocumentManagement from "@/components/admin/DocumentManagement";
 import QuickLinksManagement from "@/components/admin/QuickLinksManagement";
 import AboutContentManagement from "@/components/admin/AboutContentManagement";
 import MessageManagement from "@/components/admin/MessageManagement";
+import AlumniContentReview from "@/components/admin/AlumniContentReview";
+import AlumniGatheringManagement from "@/components/admin/AlumniGatheringManagement";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { motion, AnimatePresence } from "framer-motion";
 
 type AppRole = Database["public"]["Enums"]["app_role"];
-type Tab = "dashboard" | "events" | "news" | "submissions" | "journals" | "forum" | "messages" | "members" | "member_directory" | "claims" | "registration_requests" | "departments" | "recruitment" | "finance" | "checkin" | "export" | "audit" | "leadership" | "hero_slides" | "documents" | "quick_links" | "about_content" | "settings";
+type Tab = "alumni_review" | "alumni_gatherings" | "dashboard" | "events" | "news" | "submissions" | "journals" | "forum" | "messages" | "members" | "member_directory" | "claims" | "registration_requests" | "departments" | "recruitment" | "finance" | "checkin" | "export" | "audit" | "leadership" | "hero_slides" | "documents" | "quick_links" | "about_content" | "settings";
 
 interface TabConfig {
   key: Tab;
@@ -52,6 +54,8 @@ const tabs: TabConfig[] = [
   { key: "checkin", label: "签到管理", icon: ClipboardCheck, roles: ["admin", "president", "minister"] },
   { key: "members", label: "成员管理", icon: Users, section: "组织管理", roles: ["admin", "president", "minister"] },
   { key: "member_directory", label: "成员风采", icon: UsersRound, roles: ["admin", "president"] },
+  { key: "alumni_review", label: "校友内容审核", icon: ClipboardCheck, section: "校友档案", roles: ["admin", "president", "minister"] },
+  { key: "alumni_gatherings", label: "校友活动管理", icon: Calendar, roles: ["admin", "president", "minister"] },
   { key: "claims", label: "认领审核", icon: UserCheck, roles: ["admin", "president"] },
   { key: "registration_requests", label: "校友登记申请", icon: UserPlus2, roles: ["admin", "president"] },
   { key: "departments", label: "部门管理", icon: Building2, roles: ["admin", "president"] },
@@ -153,6 +157,8 @@ const Admin = () => {
       {tab === "events" && <EventManagement />}
       {tab === "members" && <MemberManagement currentUserRole={userRole} currentUserDeptId={userDeptId} />}
       {tab === "member_directory" && <MemberDirectoryManagement />}
+      {tab === "alumni_review" && <AlumniContentReview />}
+      {tab === "alumni_gatherings" && <AlumniGatheringManagement />}
       {tab === "claims" && <ClaimManagement />}
       {tab === "registration_requests" && <RegistrationRequestManagement />}
       {tab === "departments" && <DepartmentManagement />}
