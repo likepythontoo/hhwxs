@@ -9,7 +9,7 @@ export interface ReviewItem { id: string; table: ContentTable; label: string; ti
 export async function loadReviewItems(userId?: string) {
  const batches = await Promise.all(contentTypes.map(async type => {
    let query = supabase.from(type.table).select("*").order("created_at", { ascending: false });
-   if (userId) query = query.eq(type.table === "alumni_gatherings" ? "organizer_id" : ["member_messages", "alumni_lookups"].includes(type.table) ? "author_id" : "submitted_by", userId);
+   if (userId) query = (query as any).eq(type.table === "alumni_gatherings" ? "organizer_id" : ["member_messages", "alumni_lookups"].includes(type.table) ? "author_id" : "submitted_by", userId);
    const { data, error } = await query;
    if (error) throw error;
    return (data || []).map(row => {
