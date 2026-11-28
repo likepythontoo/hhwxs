@@ -17,7 +17,7 @@ export default defineTool({
       auth: { persistSession: false, autoRefreshToken: false },
     });
     let q = supabase
-      .from("members")
+      .from("members_public")
       .select("id, name, term, role_title, bio, featured_quote, major, city, literary_tags");
     if (term) q = q.eq("term", term);
     if (search) q = q.ilike("name", `%${search}%`);

@@ -38,7 +38,7 @@ interface Member {
   city: string | null;
   literary_tags: string[] | null;
   memoir: string | null;
-  birthday: string | null;
+  birthday_md: string | null;
   joined_date: string | null;
   featured_quote: string | null;
   created_at: string;
@@ -62,7 +62,7 @@ const Members = () => {
     supabase.auth.getUser().then(({data})=>setUserId(data.user?.id || null));
     const fetchData = async () => {
       const [membersRes, worksRes] = await Promise.all([
-        supabase.from("members").select("id, name, term, role_title, bio, avatar_url, is_claimed, city, literary_tags, memoir, birthday, joined_date, featured_quote, created_at").order("term", { ascending: false }),
+        supabase.from("members_public").select("id, name, term, role_title, bio, avatar_url, is_claimed, city, literary_tags, memoir, birthday_md, joined_date, featured_quote, created_at").order("term", { ascending: false }),
         supabase.from("member_works").select("member_id"),
       ]);
       setMembers((membersRes.data as Member[]) || []);
@@ -162,9 +162,9 @@ const Members = () => {
     const m = today.getMonth() + 1, d = today.getDate();
     const items: { id: string; name: string; term: string; type: "birthday" | "joined"; years?: number }[] = [];
     members.forEach(mem => {
-      if (mem.birthday) {
-        const b = new Date(mem.birthday);
-        if (b.getMonth() + 1 === m && b.getDate() === d) {
+      if (mem.birthday_md) {
+        const [bm, bd] = mem.birthday_md.split("-").map(Number);
+        if (bm === m && bd === d) {
           items.push({ id: mem.id, name: mem.name, term: mem.term, type: "birthday" });
         }
       }

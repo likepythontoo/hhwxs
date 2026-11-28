@@ -69,10 +69,12 @@ const MemberProfile = () => {
     if (!id) return;
     const fetchData = async () => {
       const [memberRes, worksRes] = await Promise.all([
-        supabase.from("members").select("*").eq("id", id).single(),
+        supabase.from("members_public").select("id, name, term, role_title, bio, avatar_url, major, introduction, literary_tags, memoir, city, is_claimed").eq("id", id).single(),
         supabase.from("member_works").select("id, submission_id, submissions(id, title, genre, author_name, content)").eq("member_id", id) as any,
       ]);
-      setMember(memberRes.data as MemberDetail);
+      const { data: { user } } = await supabase.auth.getUser();
+      const own = user ? await supabase.from("members").select("user_id").eq("id", id).eq("user_id", user.id).maybeSingle() : { data: null };
+      setMember(memberRes.data ? ({ ...memberRes.data, user_id: own.data?.user_id ?? null } as MemberDetail) : null);
       setWorks(worksRes.data || []);
       setLoading(false);
     };

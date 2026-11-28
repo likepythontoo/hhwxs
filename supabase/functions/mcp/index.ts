@@ -100,7 +100,7 @@ var list_members_default = defineTool4({
     const supabase = createClient4(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false }
     });
-    let q = supabase.from("members").select("id, name, term, role_title, bio, featured_quote, major, city, literary_tags");
+    let q = supabase.from("members_public").select("id, name, term, role_title, bio, featured_quote, major, city, literary_tags");
     if (term) q = q.eq("term", term);
     if (search) q = q.ilike("name", `%${search}%`);
     const { data, error } = await q.limit(limit ?? 20);

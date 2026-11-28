@@ -821,6 +821,13 @@ export type Database = {
             referencedRelation: "members"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "member_claims_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       member_honors: {
@@ -877,6 +884,13 @@ export type Database = {
             referencedRelation: "members"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "member_honors_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       member_messages: {
@@ -928,6 +942,13 @@ export type Database = {
             columns: ["target_member_id"]
             isOneToOne: false
             referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_messages_target_member_id_fkey"
+            columns: ["target_member_id"]
+            isOneToOne: false
+            referencedRelation: "members_public"
             referencedColumns: ["id"]
           },
         ]
@@ -984,6 +1005,13 @@ export type Database = {
             columns: ["member_id"]
             isOneToOne: false
             referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_photos_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members_public"
             referencedColumns: ["id"]
           },
         ]
@@ -1105,6 +1133,13 @@ export type Database = {
             referencedRelation: "members"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "member_timeline_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       member_works: {
@@ -1132,6 +1167,13 @@ export type Database = {
             columns: ["member_id"]
             isOneToOne: false
             referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_works_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members_public"
             referencedColumns: ["id"]
           },
           {
@@ -1531,7 +1573,63 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      members_public: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          birthday_md: string | null
+          city: string | null
+          created_at: string | null
+          featured_quote: string | null
+          id: string | null
+          introduction: string | null
+          is_claimed: boolean | null
+          joined_date: string | null
+          literary_tags: string[] | null
+          major: string | null
+          memoir: string | null
+          name: string | null
+          role_title: string | null
+          term: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          birthday_md?: never
+          city?: string | null
+          created_at?: string | null
+          featured_quote?: string | null
+          id?: string | null
+          introduction?: string | null
+          is_claimed?: never
+          joined_date?: string | null
+          literary_tags?: string[] | null
+          major?: string | null
+          memoir?: string | null
+          name?: string | null
+          role_title?: string | null
+          term?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          birthday_md?: never
+          city?: string | null
+          created_at?: string | null
+          featured_quote?: string | null
+          id?: string | null
+          introduction?: string | null
+          is_claimed?: never
+          joined_date?: string | null
+          literary_tags?: string[] | null
+          major?: string | null
+          memoir?: string | null
+          name?: string | null
+          role_title?: string | null
+          term?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       alumni_activity_scores: {
