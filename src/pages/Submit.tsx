@@ -64,7 +64,8 @@ const Submit = () => {
     if (attachmentFile) {
       setUploading(true);
       const ext = attachmentFile.name.split(".").pop();
-      const path = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+      if (!user) { setError("请先登录后再上传附件"); setLoading(false); setUploading(false); return; }
+      const path = `${user.id}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
       const { error: uploadErr } = await supabase.storage.from("submissions").upload(path, attachmentFile);
       if (uploadErr) {
         setError("附件上传失败，请重试");

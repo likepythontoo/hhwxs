@@ -15,6 +15,13 @@
       "when": 1795869750824,
       "tag": "0001_restrict_profiles_departments_members_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795934188041,
+      "tag": "0002_tighten_open_policies",
+      "breakpoints": true
     }
   ]
 }

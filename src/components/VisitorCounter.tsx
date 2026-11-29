@@ -11,11 +11,8 @@ const VisitorCounter = () => {
       await supabase.from("site_visits").insert({ page: "/" });
 
       // Get total count
-      const { count: total } = await supabase
-        .from("site_visits")
-        .select("id", { count: "exact", head: true });
-
-      setCount(total || 0);
+      const { data: total } = await supabase.rpc("site_visit_count");
+      setCount(Number(total) || 0);
     };
     record();
   }, []);

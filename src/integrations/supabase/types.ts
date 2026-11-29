@@ -1661,6 +1661,7 @@ export type Database = {
         Returns: boolean
       }
       like_member_message: { Args: { p_id: string }; Returns: number }
+      site_visit_count: { Args: never; Returns: number }
       validate_checkin_code: {
         Args: { p_code: string }
         Returns: {
