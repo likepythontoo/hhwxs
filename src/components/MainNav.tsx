@@ -16,6 +16,11 @@ const navItems = [
   { label: "联系我们", href: "/contact" },
 ];
 
+const quickLinks = [
+  { label: "加入我们", href: "/join" },
+  { label: "活动签到", href: "/checkin" },
+];
+
 const menuVariants = {
   hidden: { opacity: 0, height: 0 },
   visible: {
@@ -61,7 +66,7 @@ const MainNav = () => {
         </ul>
 
         <button
-          className="py-3 md:hidden"
+          className="flex min-h-[44px] min-w-[44px] items-center md:hidden"
           onClick={() => setOpen(!open)}
           aria-label="Toggle menu"
         >
@@ -85,7 +90,7 @@ const MainNav = () => {
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="absolute left-0 top-full w-full overflow-hidden bg-primary shadow-xl md:hidden"
+            className="absolute left-0 top-full w-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-primary shadow-xl md:hidden"
           >
             <ul className="container mx-auto px-4 py-2">
               {navItems.map((item) => (
@@ -106,6 +111,14 @@ const MainNav = () => {
                   </Link>
                 </motion.li>
               ))}
+              <motion.li variants={itemVariants} className="mt-3 grid grid-cols-2 gap-2 pb-3">
+                {quickLinks.map((q) => (
+                  <Link key={q.href} to={q.href} onClick={() => setOpen(false)}
+                    className="flex min-h-[44px] items-center justify-center rounded border border-gold/40 text-sm tracking-wider text-gold transition-colors hover:bg-palace-red-dark">
+                    {q.label}
+                  </Link>
+                ))}
+              </motion.li>
             </ul>
           </motion.div>
         )}

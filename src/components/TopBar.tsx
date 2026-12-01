@@ -43,25 +43,25 @@ const TopBar = () => {
 
   return (
     <div className="top-bar">
-      <div className="container mx-auto flex items-center justify-between px-4 py-2 text-sm">
-        <div className="flex items-center gap-3">
-          <a href="https://www.hbkjxy.edu.cn/" target="_blank" rel="noopener noreferrer">
+      <div className="container mx-auto flex items-center justify-between gap-2 px-3 py-2 text-sm sm:px-4">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <a className="hidden sm:block" href="https://www.hbkjxy.edu.cn/" target="_blank" rel="noopener noreferrer">
             <img src={schoolLogo} alt="河北科技学院" className="h-10 object-contain brightness-0 invert" />
           </a>
-          <span className="text-white/50">|</span>
-          <img src={logo} alt="红湖文学社社徽" className="h-10 w-10 object-contain" />
-          <span className="font-serif text-base tracking-widest font-semibold text-white">红 湖 文 学 社</span>
+          <span className="hidden text-white/50 sm:inline">|</span>
+          <img src={logo} alt="红湖文学社社徽" className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10" />
+          <span className="truncate font-serif text-sm font-semibold tracking-wider text-white sm:text-base sm:tracking-widest">红湖文学社</span>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex shrink-0 items-center gap-3 sm:gap-4">
           <button onClick={() => setSearchOpen(true)} className="flex items-center gap-1.5 opacity-80 transition-opacity hover:opacity-100" title="搜索 (Ctrl+K)">
             <Search className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">搜索</span>
           </button>
-          <Link to="/join" className="flex items-center gap-1.5 opacity-80 transition-opacity hover:opacity-100">
+          <Link to="/join" className="hidden sm:flex items-center gap-1.5 opacity-80 transition-opacity hover:opacity-100">
             <UserPlus className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">加入我们</span>
           </Link>
-          <Link to="/checkin" className="flex items-center gap-1.5 opacity-80 transition-opacity hover:opacity-100">
+          <Link to="/checkin" className="hidden sm:flex items-center gap-1.5 opacity-80 transition-opacity hover:opacity-100">
             <ClipboardCheck className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">活动签到</span>
           </Link>
@@ -84,7 +84,7 @@ const TopBar = () => {
               <span className="hidden sm:inline">社员登录</span>
             </Link>
           )}
-          <Link to="/forum" className="flex items-center gap-1.5 opacity-80 transition-opacity hover:opacity-100">
+          <Link to="/forum" className="hidden sm:flex items-center gap-1.5 opacity-80 transition-opacity hover:opacity-100">
             <Clock className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">社员论坛</span>
           </Link>
