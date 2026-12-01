@@ -4,7 +4,7 @@ import SiteFooter from "@/components/SiteFooter";
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col overflow-x-clip">
       <TopBar />
       <MainNav />
       <main className="flex-1">{children}</main>

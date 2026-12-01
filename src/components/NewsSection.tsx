@@ -45,7 +45,7 @@ const NewsSection = () => {
   const formatDate = (item: NewsItem) => new Date(item.published_at || item.created_at).toLocaleDateString("zh-CN");
 
   return (
-    <section id="news" className="relative py-16 md:py-24">
+    <section id="news" className="relative overflow-x-clip py-16 md:py-24">
       {/* Subtle background pattern */}
       <div className="absolute inset-0 opacity-[0.02]" style={{
         backgroundImage: `radial-gradient(circle at 1px 1px, hsl(var(--foreground)) 1px, transparent 0)`,
@@ -54,7 +54,7 @@ const NewsSection = () => {
 
       <div className="container mx-auto px-4 relative">
         <ScrollReveal>
-          <div className="mb-10 flex items-end justify-between">
+          <div className="mb-10 flex items-end justify-between gap-4">
             <div>
               <span className="mb-2 inline-block text-xs font-medium uppercase tracking-[0.3em] text-accent">Latest News</span>
               <h2 className="section-title text-3xl">新闻速递</h2>
@@ -65,9 +65,9 @@ const NewsSection = () => {
           </div>
         </ScrollReveal>
 
-        <div className="grid gap-8 md:grid-cols-5">
+        <div className="grid min-w-0 gap-6 md:grid-cols-5 md:gap-8">
           {/* Featured news */}
-          <ScrollReveal direction="left" className="md:col-span-2">
+          <ScrollReveal direction="left" className="min-w-0 md:col-span-2">
             <Link to={featuredNews ? `/news/${featuredNews.id}` : "/news"} className="group relative block h-full overflow-hidden rounded-lg bg-card shadow-[var(--shadow-elegant)] transition-shadow hover:shadow-2xl">
               <div className="relative h-52 overflow-hidden bg-gradient-to-br from-primary/20 via-primary/10 to-accent/10">
                 {featuredNews?.cover_url && <img src={featuredNews.cover_url} alt={featuredNews.title} className="h-full w-full object-cover" />}
@@ -79,7 +79,7 @@ const NewsSection = () => {
                   头条
                 </span>
               </div>
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 <h3 className="font-serif text-lg font-bold leading-relaxed transition-colors group-hover:text-primary">
                   {featuredNews?.title || "暂无头条新闻"}
                 </h3>
@@ -95,14 +95,14 @@ const NewsSection = () => {
           </ScrollReveal>
 
           {/* Tabs */}
-          <ScrollReveal direction="right" className="md:col-span-3">
-            <div className="h-full rounded-lg bg-card p-6 shadow-[var(--shadow-elegant)]">
-              <div className="mb-5 flex gap-1 border-b border-border">
+          <ScrollReveal direction="right" className="min-w-0 md:col-span-3">
+            <div className="h-full rounded-lg bg-card p-4 sm:p-6 shadow-[var(--shadow-elegant)]">
+              <div className="mb-5 flex gap-1 overflow-x-auto border-b border-border">
                 {tabs.map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`relative px-5 pb-3 text-sm font-medium transition-colors ${
+                    className={`relative shrink-0 whitespace-nowrap px-3 pb-3 text-sm sm:px-5 font-medium transition-colors ${
                       activeTab === tab
                         ? "text-primary"
                         : "text-muted-foreground hover:text-foreground"
@@ -123,12 +123,12 @@ const NewsSection = () => {
                   >
                     <Link
                       to={`/news/${item.id}`}
-                      className="flex-1 truncate text-sm transition-colors group-hover/item:text-primary"
+                      className="min-w-0 flex-1 truncate text-sm transition-colors group-hover/item:text-primary"
                     >
                       <span className="mr-2.5 inline-block h-1.5 w-1.5 rounded-full bg-primary/60 transition-all group-hover/item:bg-primary group-hover/item:shadow-[0_0_6px_rgba(164,42,42,0.4)]" />
                       {item.title}
                     </Link>
-                    <span className="ml-4 shrink-0 text-xs text-muted-foreground/70">
+                    <span className="ml-3 shrink-0 text-xs text-muted-foreground/70">
                       {formatDate(item)}
                     </span>
                   </li>
