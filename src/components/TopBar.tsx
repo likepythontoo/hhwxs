@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo.png";
 import schoolLogo from "@/assets/school-logo.png";
 import GlobalSearch from "@/components/GlobalSearch";
+import NotificationBell from "@/components/NotificationBell";
 
 const TopBar = () => {
   const [user, setUser] = useState<any>(null);
@@ -71,6 +72,7 @@ const TopBar = () => {
               <span className="hidden sm:inline">管理后台</span>
             </Link>
           )}
+          {user && <NotificationBell userId={user.id} />}
           {user ? (
             <Link to="/profile" className="flex items-center gap-1.5 opacity-80 transition-opacity hover:opacity-100">
               <div className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-[10px] font-bold">

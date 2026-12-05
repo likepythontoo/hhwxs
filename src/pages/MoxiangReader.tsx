@@ -2,7 +2,9 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { supabase } from "@/integrations/supabase/client";
-import { BookOpen, ArrowLeft, ChevronLeft, ChevronRight, Loader2, PenLine } from "lucide-react";
+import { BookOpen, ArrowLeft, ChevronLeft, ChevronRight, Loader2, PenLine, Type, Share2 } from "lucide-react";
+import QuoteCardDialog from "@/components/reader/QuoteCardDialog";
+import { readerThemes, fontSizes, type ReaderThemeKey } from "@/components/reader/readerThemes";
 
 interface Journal {
   id: string;
@@ -25,15 +27,15 @@ interface Article {
 }
 
 /** Render article content with genre-aware typography */
-const renderContent = (content: string, genre: string | null) => {
+const renderContent = (content: string, genre: string | null, size: number, onPick: (text: string) => void) => {
   const isPoetry = genre === "诗歌";
   const paragraphs = content.split(/\n+/).filter(p => p.trim());
 
   if (isPoetry) {
     return (
-      <div className="flex flex-col items-center gap-1 py-4 font-serif text-[15px] leading-[2.2] text-foreground/90">
+      <div className="flex flex-col items-center gap-1 py-4 font-serif leading-[2.2]" style={{ fontSize: size }}>
         {paragraphs.map((line, i) => (
-          <p key={i} className={`${line.trim() === "" ? "h-4" : ""}`}>
+          <p key={i} onClick={() => onPick(line)} title="点击生成金句卡片" className="cursor-pointer rounded px-1 transition hover:bg-black/5">
             {line}
           </p>
         ))}
@@ -43,9 +45,9 @@ const renderContent = (content: string, genre: string | null) => {
 
   // Prose: indent first line, generous spacing
   return (
-    <div className="space-y-4 font-serif text-[15px] leading-[2] text-foreground/90">
+    <div className="space-y-4 font-serif leading-[2]" style={{ fontSize: size }}>
       {paragraphs.map((para, i) => (
-        <p key={i} className="indent-[2em]">
+        <p key={i} onClick={() => onPick(para)} title="点击生成金句卡片" className="cursor-pointer indent-[2em] rounded transition hover:bg-black/5">
           {para}
         </p>
       ))}
@@ -59,6 +61,13 @@ const MoxiangReader = () => {
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(0); // 0 = cover, 1+ = articles
+  const [themeKey, setThemeKey] = useState<ReaderThemeKey>(() => (localStorage.getItem("reader-theme") as ReaderThemeKey) || "parchment");
+  const [sizeIdx, setSizeIdx] = useState(() => Number(localStorage.getItem("reader-size") ?? 1));
+  const [quote, setQuote] = useState<string | null>(null);
+  useEffect(() => { localStorage.setItem("reader-theme", themeKey); }, [themeKey]);
+  useEffect(() => { localStorage.setItem("reader-size", String(sizeIdx)); }, [sizeIdx]);
+  const theme = readerThemes[themeKey] || readerThemes.parchment;
+  const fontSize = fontSizes[Math.min(Math.max(sizeIdx, 0), fontSizes.length - 1)];
 
   useEffect(() => {
     if (!id) return;
@@ -133,10 +142,23 @@ const MoxiangReader = () => {
           <span className="font-serif text-sm font-bold">{journal.title}</span>
           <span className="text-xs text-muted-foreground">{currentPage + 1} / {totalPages}</span>
         </div>
+        <div className="container mx-auto flex flex-wrap items-center justify-center gap-2 px-4 pb-2 text-xs">
+          {(Object.keys(readerThemes) as ReaderThemeKey[]).map((k) => (
+            <button key={k} onClick={() => setThemeKey(k)} aria-pressed={themeKey === k}
+              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 transition ${themeKey === k ? "border-primary text-primary" : "border-border text-muted-foreground"}`}>
+              <span className="h-3 w-3 rounded-full border border-border" style={{ background: readerThemes[k].card }} />
+              {readerThemes[k].label}
+            </button>
+          ))}
+          <span className="mx-1 h-4 w-px bg-border" />
+          <button onClick={() => setSizeIdx((i) => Math.max(0, i - 1))} disabled={sizeIdx <= 0} className="rounded border border-border px-2 py-1 disabled:opacity-30" aria-label="缩小字号">A-</button>
+          <Type className="h-3.5 w-3.5 text-muted-foreground" />
+          <button onClick={() => setSizeIdx((i) => Math.min(fontSizes.length - 1, i + 1))} disabled={sizeIdx >= fontSizes.length - 1} className="rounded border border-border px-2 py-1 disabled:opacity-30" aria-label="放大字号">A+</button>
+        </div>
       </div>
 
       {/* Reader */}
-      <div className="min-h-[70vh] bg-secondary/30">
+      <div className="min-h-[70vh] transition-colors" style={{ background: theme.page, color: theme.text }}>
         <div className="container mx-auto px-4 py-8">
           <div className="mx-auto max-w-2xl">
             {/* Cover page */}
@@ -182,7 +204,7 @@ const MoxiangReader = () => {
 
             {/* Article page */}
             {currentArticle && (
-              <article className="rounded-lg border border-border bg-card p-6 shadow-sm md:p-10">
+              <article className="rounded-lg border border-black/10 p-6 shadow-sm md:p-10" style={{ background: theme.card, color: theme.text }}>
                 {currentArticle.section_title && (
                   <p className="mb-2 text-center text-xs font-medium text-primary">— {currentArticle.section_title} —</p>
                 )}
@@ -193,8 +215,11 @@ const MoxiangReader = () => {
                 </p>
                 <div className="mx-auto mt-4 h-px w-16 bg-primary/20" />
                 <div className="mt-6">
-                  {renderContent(currentArticle.content, currentArticle.genre)}
+                  {renderContent(currentArticle.content, currentArticle.genre, fontSize, setQuote)}
                 </div>
+                <p className="mt-8 flex items-center justify-center gap-1 text-[11px]" style={{ color: theme.muted }}>
+                  <Share2 className="h-3 w-3" /> 点击任意段落，生成金句分享卡片
+                </p>
               </article>
             )}
 
@@ -229,6 +254,9 @@ const MoxiangReader = () => {
           </div>
         </div>
       </div>
+      {currentArticle && (
+        <QuoteCardDialog open={!!quote} onOpenChange={(o) => !o && setQuote(null)} quote={quote || ""} title={currentArticle.title} author={currentArticle.author_name} />
+      )}
     </Layout>
   );
 };

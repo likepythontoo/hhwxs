@@ -153,7 +153,7 @@ const Admin = () => {
 
   const renderContent = () => (
     <>
-      {tab === "dashboard" && <AdminDashboard />}
+      {tab === "dashboard" && <AdminDashboard onNavigate={(k) => setTab(k as Tab)} allowedTabs={visibleTabs.map(t => t.key)} />}
       {tab === "events" && <EventManagement />}
       {tab === "members" && <MemberManagement currentUserRole={userRole} currentUserDeptId={userDeptId} />}
       {tab === "member_directory" && <MemberDirectoryManagement />}

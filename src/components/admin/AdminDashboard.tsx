@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import PendingTasks from "@/components/admin/PendingTasks";
 import { Users, Calendar, ClipboardList, TrendingUp, Crown, Shield, UserCheck, Wallet, BookOpen, UserPlus } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, CartesianGrid } from "recharts";
 
@@ -23,7 +24,7 @@ interface Stats {
 
 const COLORS = ["hsl(0, 72%, 32%)", "hsl(42, 80%, 50%)", "hsl(210, 60%, 50%)"];
 
-const AdminDashboard = () => {
+const AdminDashboard = ({ onNavigate, allowedTabs = [] }: { onNavigate?: (tab: string) => void; allowedTabs?: string[] }) => {
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -119,6 +120,7 @@ const AdminDashboard = () => {
 
   return (
     <div className="space-y-6">
+      {onNavigate && <PendingTasks onNavigate={onNavigate} allowedTabs={allowedTabs} />}
       {/* Stat Cards */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
         {cards.map((card) => (
