@@ -65,6 +65,10 @@ const groups: { id: string; label: string; fields: Record<string, FieldMeta> }[]
     label: "关于页",
     fields: {
       about_intro: { label: "社团简介段落", description: "关于页面 / 页脚显示的总体简介", type: "textarea" },
+      about_preface: { label: "前言", description: "关于页简介上方的引言", type: "textarea" },
+      about_full_intro: { label: "关于页完整介绍", description: "关于页“红湖简介”正文，每行一段", type: "textarea" },
+      about_epilogue: { label: "尾声", description: "关于页简介结尾段落", type: "textarea" },
+      about_slogan: { label: "社团口号", description: "关于页简介下方的口号" },
     },
   },
   {

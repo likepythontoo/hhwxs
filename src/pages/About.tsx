@@ -3,6 +3,7 @@ import Layout from "@/components/Layout";
 import LeadershipTimeline from "@/components/LeadershipTimeline";
 import { Building2, Users, Award, BookOpen, Monitor, Feather, BookMarked, Crown, Trophy, Star, Medal, Mic } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useSiteSettings } from "@/hooks/useLeadershipData";
 
 const stats = [
   { icon: Building2, label: "成立年份", value: "2003" },
@@ -20,6 +21,15 @@ const departments = [
       "主持或参加相关会议",
       "配合组织部完成组织活动相关事宜",
       "办公室相关工作",
+    ],
+  },
+  {
+    name: "组织部",
+    icon: Users,
+    duties: [
+      "保管存档社团内部文件和社员档案，做好会议记录，制作相关表格，起草工作报告，整理在社与离退成员资料",
+      "组织活动（主持、签到、维持现场秩序）、社费财务记账",
+      "物资调动",
     ],
   },
   {
@@ -148,6 +158,8 @@ interface AboutItem {
 
 const About = () => {
   const [contentItems, setContentItems] = useState<AboutItem[]>([]);
+  const { data: settings } = useSiteSettings();
+  const paragraphs = (t?: string | null) => (t || "").split("\n").map(x => x.trim()).filter(Boolean);
 
   useEffect(() => {
     (supabase.from("about_content_items" as any) as any).select("id,type,title,subtitle,body,meta,icon")
@@ -194,7 +206,7 @@ const About = () => {
 
       {/* Stats */}
       <div className="bg-secondary py-8">
-        <div className="container mx-auto grid grid-cols-2 gap-4 px-4 sm:grid-cols-4">
+        <div className="container mx-auto grid grid-cols-2 gap-4 px-4 sm:grid-cols-3 lg:grid-cols-5">
           {displayStats.map((stat) => (
             <div key={stat.label} className="rounded-sm bg-card p-5 text-center shadow-sm">
               <stat.icon className="mx-auto mb-2 h-6 w-6 text-primary" />
@@ -210,15 +222,19 @@ const About = () => {
         <div className="container mx-auto px-4">
           <h2 className="section-title mb-6">红湖简介</h2>
           <div className="max-w-3xl space-y-4 leading-relaxed text-muted-foreground">
-            <p>
-              河北科技学院红湖文学社成立于2003年，社团名称取自校园内的"红湖"，寓意"热血、纯净与深邃"。社团致力于繁荣校园文学创作，培养文学新人，传承中华优秀文化。
-            </p>
-            <p>
-              红湖文学社由主席团统筹管理，下设办公室、话剧部、编辑部、网宣部、国学部五个部门。社团以"一刊（《红湖》）、一赛（红湖杯征文大赛）、一会（暖冬诗歌朗诵会）"为核心的成熟运作模式，已成为校园文化建设的重要力量。
-            </p>
-            <p>
-              一批批的红湖人在河北科技学院历史上各领风骚，一代代的红湖人以低调做人、高调做事的风格活跃在各个领域。回顾红湖的光辉史实，我们为自己是一名红湖人而感到骄傲和自豪。
-            </p>
+            {settings?.about_preface && (
+              <blockquote className="border-l-2 border-primary/40 pl-4 font-serif italic text-foreground/80">{settings.about_preface}</blockquote>
+            )}
+            {paragraphs(settings?.about_full_intro).length > 0 ? (
+              paragraphs(settings?.about_full_intro).map((t, i) => <p key={i}>{t}</p>)
+            ) : (
+              <p>{settings?.about_intro}</p>
+            )}
+            <p>红湖文学社由主席团统筹管理，下设办公室、组织部、网宣部、编辑部、话剧部、国学部等部门。</p>
+            {settings?.about_epilogue && <p>{settings.about_epilogue}</p>}
+            {settings?.about_slogan && (
+              <p className="pt-2 text-center font-serif text-lg font-bold tracking-widest text-primary">“{settings.about_slogan}”</p>
+            )}
           </div>
         </div>
       </section>
@@ -239,7 +255,7 @@ const About = () => {
           <div className="mx-auto mb-2 h-8 w-px bg-primary/30" />
           <div className="mx-auto mb-2 hidden max-w-3xl border-t-2 border-primary/30 md:block" />
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {departments.map((dept) => (
               <div key={dept.name} className="flex flex-col items-center">
                 <div className="mb-2 hidden h-6 w-px bg-primary/30 md:block" />
