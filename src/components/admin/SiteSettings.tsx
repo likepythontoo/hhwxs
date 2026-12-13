@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Save, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
@@ -69,6 +70,9 @@ const groups: { id: string; label: string; fields: Record<string, FieldMeta> }[]
       about_full_intro: { label: "关于页完整介绍", description: "关于页“红湖简介”正文，每行一段", type: "textarea" },
       about_epilogue: { label: "尾声", description: "关于页简介结尾段落", type: "textarea" },
       about_slogan: { label: "社团口号", description: "关于页简介下方的口号" },
+      ...Object.fromEntries(["办公室", "组织部", "网宣部", "编辑部", "话剧部", "国学部"].map(name => [
+        `about_department_${name}`, { label: `${name}职能`, description: "关于页组织架构中的职能，每行一项", type: "textarea" as const },
+      ])),
     },
   },
   {
@@ -84,6 +88,7 @@ const groups: { id: string; label: string; fields: Record<string, FieldMeta> }[]
 ];
 
 const SiteSettings = () => {
+  const queryClient = useQueryClient();
   const [settings, setSettings] = useState<Setting[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -114,8 +119,10 @@ const SiteSettings = () => {
     setSaving(true);
     try {
       for (const s of settings) {
-        await supabase.from("site_settings").upsert({ key: s.key, value: s.value }, { onConflict: "key" });
+        const { error } = await supabase.from("site_settings").upsert({ key: s.key, value: s.value }, { onConflict: "key" });
+        if (error) throw error;
       }
+      await queryClient.invalidateQueries({ queryKey: ["site_settings"] });
       toast.success("设置已保存，前台立即生效");
       setChanged(false);
     } catch (e: any) {

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Layout from "@/components/Layout";
 import LeadershipTimeline from "@/components/LeadershipTimeline";
 import { Building2, Users, Award, BookOpen, Monitor, Feather, BookMarked, Crown, Trophy, Star, Medal, Mic } from "lucide-react";
@@ -157,16 +158,18 @@ interface AboutItem {
 }
 
 const About = () => {
-  const [contentItems, setContentItems] = useState<AboutItem[]>([]);
   const { data: settings } = useSiteSettings();
   const paragraphs = (t?: string | null) => (t || "").split("\n").map(x => x.trim()).filter(Boolean);
-
-  useEffect(() => {
-    (supabase.from("about_content_items" as any) as any).select("id,type,title,subtitle,body,meta,icon")
-      .eq("is_active", true)
-      .order("sort_order")
-      .then(({ data }: any) => setContentItems(data || []));
-  }, []);
+  const { data: contentItems = [], isLoading, error } = useQuery<AboutItem[]>({
+    queryKey: ["about_content_items", "public"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("about_content_items")
+        .select("id,type,title,subtitle,body,meta,icon")
+        .eq("is_active", true).order("sort_order");
+      if (error) throw error;
+      return (data || []) as AboutItem[];
+    },
+  });
 
   const displayStats = useMemo(() => {
     const items = contentItems.filter(i => i.type === "stat");
@@ -204,6 +207,8 @@ const About = () => {
         </div>
       </div>
 
+      {isLoading && <p className="container mx-auto px-4 py-2 text-sm text-muted-foreground">社团资料加载中...</p>}
+      {error && <p role="alert" className="container mx-auto px-4 py-2 text-sm text-destructive">社团资料暂时无法加载，请刷新重试。</p>}
       {/* Stats */}
       <div className="bg-secondary py-8">
         <div className="container mx-auto grid grid-cols-2 gap-4 px-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -225,11 +230,10 @@ const About = () => {
             {settings?.about_preface && (
               <blockquote className="border-l-2 border-primary/40 pl-4 font-serif italic text-foreground/80">{settings.about_preface}</blockquote>
             )}
+            <p>{settings?.about_intro || "河北科技学院红湖文学社成立于2003年，致力于繁荣校园文学创作，传承中华优秀文化。"}</p>
             {paragraphs(settings?.about_full_intro).length > 0 ? (
               paragraphs(settings?.about_full_intro).map((t, i) => <p key={i}>{t}</p>)
-            ) : (
-              <p>{settings?.about_intro}</p>
-            )}
+            ) : null}
             <p>红湖文学社由主席团统筹管理，下设办公室、组织部、网宣部、编辑部、话剧部、国学部等部门。</p>
             {settings?.about_epilogue && <p>{settings.about_epilogue}</p>}
             {settings?.about_slogan && (
@@ -267,7 +271,7 @@ const About = () => {
                     <h3 className="font-serif text-sm font-bold">{dept.name}</h3>
                   </div>
                   <ul className="space-y-2">
-                    {dept.duties.map((duty, i) => (
+                    {(settings?.[`about_department_${dept.name}`] ? paragraphs(settings[`about_department_${dept.name}`]) : dept.duties).map((duty, i) => (
                       <li key={i} className="flex gap-2 text-xs leading-relaxed text-muted-foreground">
                         <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-primary/60" />
                         <span>{duty}</span>
