@@ -46,7 +46,7 @@ const CertificateDialog = ({ open, onOpenChange, name, term, role, memberId }: P
         ctx.fillText(name.slice(0, 8), W / 2, 500);
         ctx.fillStyle = "#b8923a"; ctx.fillRect(W / 2 - 160, 525, 320, 2);
         ctx.fillStyle = "#3b2a1a"; ctx.font = "32px 'Noto Serif SC', serif";
-        const lines = [`于 ${term} 加入红湖文学社${role ? `，任${role}` : ""}。`, "以热爱落笔，书万古山河。", "愿君笔耕不辍，与红湖共赴文心。"];
+        const lines = [`于${term}加入红湖文学社${role ? `，任${role}` : ""}。`, "以热爱落笔，书万古山河。", "愿君笔耕不辍，与红湖共赴文心。"];
         lines.forEach((l, i) => ctx.fillText(l.slice(0, 24), W / 2, 620 + i * 64));
         ctx.fillStyle = "#7a6a55"; ctx.font = "24px sans-serif";
         ctx.fillText(`纪念编号 ${no}`, W / 2, 880);
