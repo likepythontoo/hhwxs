@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { BookOpen, ArrowLeft, ChevronLeft, ChevronRight, Loader2, PenLine, Type, Share2 } from "lucide-react";
 import QuoteCardDialog from "@/components/reader/QuoteCardDialog";
 import { readerThemes, fontSizes, type ReaderThemeKey } from "@/components/reader/readerThemes";
@@ -103,6 +104,21 @@ const MoxiangReader = () => {
     fetch();
   }, [id]);
 
+  const pageTitle = currentPage > 0 && articles[currentPage - 1] ? `《${articles[currentPage - 1].title}》· ` : "";
+  useEffect(() => {
+    if (!journal) return;
+    const prev = document.title;
+    document.title = `${pageTitle}${journal.title} - 红湖文学社墨香阁`;
+    return () => { document.title = prev; };
+  }, [journal, pageTitle]);
+  const share = async () => {
+    const text = `${pageTitle}${journal?.title ?? "墨香阁"}｜红湖文学社墨香阁，邀你一同品读：${window.location.href}`;
+    try {
+      if (navigator.share) await navigator.share({ title: journal?.title, text, url: window.location.href });
+      else { await navigator.clipboard.writeText(text); toast.success("分享文案与链接已复制"); }
+    } catch { /* 用户取消分享 */ }
+  };
+
   const totalPages = articles.length + 1; // cover + articles
   const canPrev = currentPage > 0;
   const canNext = currentPage < totalPages - 1;
@@ -154,6 +170,8 @@ const MoxiangReader = () => {
           <button onClick={() => setSizeIdx((i) => Math.max(0, i - 1))} disabled={sizeIdx <= 0} className="rounded border border-border px-2 py-1 disabled:opacity-30" aria-label="缩小字号">A-</button>
           <Type className="h-3.5 w-3.5 text-muted-foreground" />
           <button onClick={() => setSizeIdx((i) => Math.min(fontSizes.length - 1, i + 1))} disabled={sizeIdx >= fontSizes.length - 1} className="rounded border border-border px-2 py-1 disabled:opacity-30" aria-label="放大字号">A+</button>
+          <span className="mx-1 h-4 w-px bg-border" />
+          <button onClick={share} className="flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-muted-foreground hover:text-primary"><Share2 className="h-3.5 w-3.5" />分享本期</button>
         </div>
       </div>
 

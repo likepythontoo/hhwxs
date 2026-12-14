@@ -8,6 +8,7 @@ import {
   Award, TrendingUp, ChevronRight
 } from "lucide-react";
 import { motion } from "framer-motion";
+import CertificateDialog from "@/components/profile/CertificateDialog";
 
 const quickActions = [
   { icon: PenTool, label: "投稿作品", path: "/submit", color: "hsl(var(--primary))" },
@@ -56,6 +57,7 @@ const Profile = () => {
   const [displayName, setDisplayName] = useState("");
   const [studentId, setStudentId] = useState("");
   const [memberRecord, setMemberRecord] = useState<any>(null);
+  const [certOpen, setCertOpen] = useState(false);
   const [memberBio, setMemberBio] = useState("");
   const [editingBio, setEditingBio] = useState(false);
   const [events, setEvents] = useState<any[]>([]);
@@ -312,6 +314,17 @@ const Profile = () => {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {memberRecord && (
+            <div className="rounded-xl border border-accent/40 bg-gradient-to-br from-primary/5 to-accent/10 p-5 shadow-sm">
+              <h3 className="mb-1 flex items-center gap-2 font-serif text-sm font-bold text-foreground">
+                <Award className="h-4 w-4 text-primary" /> 入社纪念证书
+              </h3>
+              <p className="mb-3 text-xs text-muted-foreground">生成一张带社印和纪念编号的专属证书，可保存分享。</p>
+              <button onClick={() => setCertOpen(true)} className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90">领取入社纪念证书</button>
+              <CertificateDialog open={certOpen} onOpenChange={setCertOpen} name={memberRecord.name} term={memberRecord.term} role={memberRecord.role_title} memberId={memberRecord.id} />
             </div>
           )}
 
