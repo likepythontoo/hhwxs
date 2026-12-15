@@ -66,7 +66,7 @@ const CertificateDialog = ({ open, onOpenChange, name, term, role, memberId }: P
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto">
         <DialogHeader><DialogTitle className="font-serif">入社纪念证书</DialogTitle></DialogHeader>
         <canvas ref={canvasRef} width={W} height={H} className="hidden" />
         {url ? <img src={url} alt="入社纪念证书" className="w-full rounded border border-border" /> : <div className="aspect-[3/4] animate-pulse rounded bg-secondary" />}

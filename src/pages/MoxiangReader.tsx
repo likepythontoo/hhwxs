@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { BookOpen, ArrowLeft, ChevronLeft, ChevronRight, Loader2, PenLine, Type, Share2 } from "lucide-react";
 import QuoteCardDialog from "@/components/reader/QuoteCardDialog";
 import { readerThemes, fontSizes, type ReaderThemeKey } from "@/components/reader/readerThemes";
+import { shareJournal } from "@/components/reader/shareJournal";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 interface Journal {
   id: string;
@@ -65,6 +67,7 @@ const MoxiangReader = () => {
   const [themeKey, setThemeKey] = useState<ReaderThemeKey>(() => (localStorage.getItem("reader-theme") as ReaderThemeKey) || "parchment");
   const [sizeIdx, setSizeIdx] = useState(() => Number(localStorage.getItem("reader-size") ?? 1));
   const [quote, setQuote] = useState<string | null>(null);
+  const [shareFallback, setShareFallback] = useState<string | null>(null);
   useEffect(() => { localStorage.setItem("reader-theme", themeKey); }, [themeKey]);
   useEffect(() => { localStorage.setItem("reader-size", String(sizeIdx)); }, [sizeIdx]);
   const theme = readerThemes[themeKey] || readerThemes.parchment;
@@ -112,11 +115,11 @@ const MoxiangReader = () => {
     return () => { document.title = prev; };
   }, [journal, pageTitle]);
   const share = async () => {
-    const text = `${pageTitle}${journal?.title ?? "墨香阁"}｜红湖文学社墨香阁，邀你一同品读：${window.location.href}`;
-    try {
-      if (navigator.share) await navigator.share({ title: journal?.title, text, url: window.location.href });
-      else { await navigator.clipboard.writeText(text); toast.success("分享文案与链接已复制"); }
-    } catch { /* 用户取消分享 */ }
+    const text = `${journal?.title ?? "墨香阁"}｜红湖文学社墨香阁，邀你一同品读`;
+    const url = window.location.href;
+    const result = await shareJournal({ title: journal?.title, text, url });
+    if (result === "copied") toast.success("分享文案与链接已复制");
+    if (result === "manual") setShareFallback(`${text}：${url}`);
   };
 
   const totalPages = articles.length + 1; // cover + articles
@@ -272,6 +275,15 @@ const MoxiangReader = () => {
           </div>
         </div>
       </div>
+      <Dialog open={shareFallback !== null} onOpenChange={(open) => !open && setShareFallback(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader><DialogTitle>手动复制分享内容</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">浏览器暂不支持自动分享或复制，请长按或选中下方内容复制。</p>
+          <textarea aria-label="分享文案与链接" readOnly value={shareFallback ?? ""}
+            onFocus={(event) => event.currentTarget.select()}
+            className="min-h-32 w-full rounded-md border border-border bg-secondary/30 p-3 text-sm" />
+        </DialogContent>
+      </Dialog>
       {currentArticle && (
         <QuoteCardDialog open={!!quote} onOpenChange={(o) => !o && setQuote(null)} quote={quote || ""} title={currentArticle.title} author={currentArticle.author_name} />
       )}
